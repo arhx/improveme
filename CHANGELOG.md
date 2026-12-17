@@ -3,6 +3,19 @@
 All notable changes to `arhx/improveme` are documented here. This project adheres
 to [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-17
+
+### Added
+- **Specific send-failure messages.** Instead of one generic "please try again",
+  the widget now explains what went wrong: HTTP 401/419 → `error_session`
+  (session/CSRF expired — copy the text, reload, sign in; retrying won't help),
+  413 → `error_too_large`, 429 → `error_rate_limit`, a rejected `fetch()` →
+  `error_network`, 422 → the first validation message from the JSON response.
+  Other statuses keep the generic `error`. The user's text is never cleared on
+  failure. New keys live in `improveme.widget.labels` and are overridable like
+  the existing ones; apps that published the config get the English defaults
+  from the JS until they add them. README has a full Ukrainian label set.
+
 ## [1.5.0] - 2026-12-17
 
 ### Added
@@ -76,6 +89,8 @@ to [Semantic Versioning](https://semver.org/).
   Auto-injection middleware, `@improveme` Blade directive, publishable
   config/views/assets, overridable route/controller.
 
+[1.6.0]: https://github.com/arhx/improveme/releases/tag/v1.6.0
+[1.5.0]: https://github.com/arhx/improveme/releases/tag/v1.5.0
 [1.4.0]: https://github.com/arhx/improveme/releases/tag/v1.4.0
 [1.3.0]: https://github.com/arhx/improveme/releases/tag/v1.3.0
 [1.2.0]: https://github.com/arhx/improveme/releases/tag/v1.2.0

@@ -151,6 +151,42 @@ IMPROVEME_INJECT=false
 | `IMPROVEME_GITHUB_TOKEN` | — | PAT with `issues:write`. |
 | `IMPROVEME_GITHUB_REPO` | — | Target repo as `owner/repo`. |
 
+## Labels & error messages
+
+Every string the widget shows lives in `improveme.widget.labels` and can be
+overridden from the config (missing keys fall back to the English defaults
+built into the JS). When a send fails, the widget tells the user *why* and
+always keeps their text in the box:
+
+| Key | When |
+| --- | --- |
+| `error_session` | HTTP 401 / 419 — session or CSRF token expired; retrying won't help. |
+| `error_too_large` | HTTP 413 — report (screenshot/HTML) too large for the server. |
+| `error_rate_limit` | HTTP 429 — throttled. |
+| `error_network` | The request never reached the server (offline, DNS, reset). |
+| *(none)* | HTTP 422 — the first validation message from the JSON response (`errors` → `message`); `error` if there is none. |
+| `error` | Anything else (5xx, unknown status). |
+
+Ukrainian, for example:
+
+```php
+'labels' => [
+    'title' => 'Надіслати відгук',
+    'placeholder' => 'Опишіть помилку або ідею…',
+    'type_bug' => 'Помилка',
+    'type_idea' => 'Ідея',
+    'pick' => 'Вибрати елемент',
+    'picking' => 'Клікніть блок · клік ще раз — глибше · Esc — завершити',
+    'send' => 'Надіслати',
+    'sent' => 'Дякуємо! Відгук надіслано.',
+    'error' => 'Не вдалося надіслати — спробуйте ще раз.',
+    'error_session' => 'Сесія завершилась — скопіюйте текст, оновіть сторінку й увійдіть знову. Повтор не допоможе.',
+    'error_too_large' => 'Занадто великий звіт (знімок/HTML) — спробуйте без знімка.',
+    'error_rate_limit' => 'Забагато спроб, зачекайте хвилину.',
+    'error_network' => "Немає з'єднання з сервером — перевірте інтернет і спробуйте ще раз.",
+],
+```
+
 ## Publish & customise
 
 Publish the config to tweak anything (and to rename the env vars — just edit the

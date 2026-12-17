@@ -21,7 +21,11 @@
     picking: 'Click a block · click again to go behind · Esc to finish',
     send: 'Send',
     sent: 'Thanks! Your feedback was sent.',
-    error: 'Could not send — please try again.'
+    error: 'Could not send — please try again.',
+    error_session: 'Your session has expired — copy your text, reload the page and sign in again. Retrying won\'t help.',
+    error_too_large: 'The report is too large (screenshot/HTML) — try sending it without the screenshot.',
+    error_rate_limit: 'Too many attempts — please wait a minute.',
+    error_network: 'No connection to the server — check your internet and try again.'
   }, CFG.labels || {});
 
   var Z = CFG.zIndex || 2147483000;
@@ -325,15 +329,28 @@
       }),
       body: JSON.stringify(payload)
     }).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
+      if (r.ok) return r;
+      // Read the body for a validation message, then fail with a typed error.
+      return r.json().catch(function () { return null; }).then(function (body) {
+        var e = new Error('http ' + r.status);
+        e.status = r.status;
+        e.body = body;
+        throw e;
+      });
+    }, function (netErr) {
+      // fetch() itself rejected: offline, DNS, CORS, connection reset…
+      var e = new Error('network');
+      e.network = true;
+      e.cause = netErr;
+      throw e;
     }).then(function () {
       ta.value = '';
       clearSelection();
       setStatus(L.sent, 'ok');
       setTimeout(function () { closePanel(); setStatus(''); }, 1600);
-    }).catch(function () {
-      setStatus(L.error, 'err');
+    }).catch(function (e) {
+      // The user's text stays in the textarea on every failure path.
+      setStatus(errorText(e), 'err');
     }).then(function () {
       sendBtn.disabled = false;
     });
@@ -342,6 +359,38 @@
   // ======================================================================
   // Helpers
   // ======================================================================
+  // Map a failed send to a message the user can act on.
+  function errorText(e) {
+    if (!e || e.network) return L.error_network;
+    switch (e.status) {
+      case 401: // session expired (auth middleware on the host app)
+      case 419: // CSRF token mismatch — session gone
+        return L.error_session;
+      case 413:
+        return L.error_too_large;
+      case 429:
+        return L.error_rate_limit;
+      case 422:
+        return firstValidationMessage(e.body) || L.error;
+      default:
+        return L.error;
+    }
+  }
+
+  function firstValidationMessage(body) {
+    if (!body || typeof body !== 'object') return '';
+    var errs = body.errors;
+    if (errs && typeof errs === 'object') {
+      for (var k in errs) {
+        if (!Object.prototype.hasOwnProperty.call(errs, k)) continue;
+        var v = errs[k];
+        var m = Array.isArray(v) ? v[0] : v;
+        if (typeof m === 'string' && m) return m;
+      }
+    }
+    return typeof body.message === 'string' ? body.message : '';
+  }
+
   function setStatus(txt, kind) {
     status.textContent = txt || '';
     status.className = 'im-status' + (kind ? ' ' + kind : '');

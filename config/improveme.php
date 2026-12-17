@@ -86,7 +86,17 @@ return [
             'picking' => 'Click a block · scroll-click to go behind · Esc to finish',
             'send' => 'Send',
             'sent' => 'Thanks! Your feedback was sent.',
+            // Generic failure (5xx, unknown status, 422 without a message).
             'error' => 'Could not send — please try again.',
+            // 401 / 419 — session or CSRF token expired; retrying won't help.
+            'error_session' => 'Your session has expired — copy your text, reload the page and sign in again. Retrying won\'t help.',
+            // 413 — request body rejected as too large by the web server / PHP.
+            'error_too_large' => 'The report is too large (screenshot/HTML) — try sending it without the screenshot.',
+            // 429 — throttled.
+            'error_rate_limit' => 'Too many attempts — please wait a minute.',
+            // fetch() rejected — offline, DNS, connection reset.
+            'error_network' => 'No connection to the server — check your internet and try again.',
+            // 422 shows the first validation message from the JSON response.
         ],
     ],
 
