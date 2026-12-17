@@ -3,6 +3,19 @@
 All notable changes to `arhx/improveme` are documented here. This project adheres
 to [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-17
+
+### Added
+- **Background delivery.** With `IMPROVEME_QUEUE=true` (`improveme.queue.enabled`)
+  the Telegram and GitHub channels are delivered by a queued
+  `Arhx\Improveme\Jobs\DeliverReport` job, one per channel, so the widget no
+  longer waits on third-party APIs. The log channel keeps writing inline.
+  Optional `IMPROVEME_QUEUE_CONNECTION` / `IMPROVEME_QUEUE_NAME`. The queued
+  payload omits the base64 screenshot (already stored on disk) and never
+  carries channel credentials. Off by default — inline delivery is unchanged.
+- `ReportDispatcher::channelMap()` (channels keyed by config key) and
+  `ReportDispatcher::deliver($key, $report)`.
+
 ## [1.4.0] - 2026-11-10
 
 ### Changed

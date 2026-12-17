@@ -140,6 +140,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Background delivery
+    |--------------------------------------------------------------------------
+    | When enabled, remote channels (Telegram, GitHub) are delivered by a queued
+    | job (Arhx\Improveme\Jobs\DeliverReport, one per channel), so the widget
+    | gets its answer at once instead of waiting on third-party APIs. The log
+    | channel always writes inline, so a report survives even with no worker.
+    | Needs a running queue worker unless the connection is `sync`.
+    */
+    'queue' => [
+        'enabled' => env('IMPROVEME_QUEUE', false),
+        'connection' => env('IMPROVEME_QUEUE_CONNECTION'), // null = default
+        'name' => env('IMPROVEME_QUEUE_NAME'),             // null = default
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Screenshot storage
     |--------------------------------------------------------------------------
     | Incoming screenshots are decoded and stored here so the log entry can

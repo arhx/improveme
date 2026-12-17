@@ -68,6 +68,24 @@ a screenshot reference in the body, labelled `improveme` + `bug`/`enhancement`
 (missing labels are created automatically). Channels stack — Telegram and GitHub
 can both be on at once. Configure labels/endpoint in the published config.
 
+## Background delivery (queue)
+
+Telegram and GitHub are HTTP round-trips to third-party APIs; inline they keep
+the widget waiting (up to the 15–20 s client timeouts when an API hangs). Turn on
+queued delivery and the request answers at once:
+
+```env
+IMPROVEME_QUEUE=true
+# optional: IMPROVEME_QUEUE_CONNECTION=redis, IMPROVEME_QUEUE_NAME=feedback
+```
+
+Each enabled remote channel gets its own `Arhx\Improveme\Jobs\DeliverReport`
+job, so one failing API does not hold up the other. The log channel still writes
+inline — a report is never lost, even with no worker running. The job carries
+only the channel key and the report (the base64 screenshot is dropped; the file
+is already on disk); tokens are read from config when the job runs. Requires a
+queue worker unless the connection is `sync`.
+
 ## Inertia (Vue / React) projects
 
 improveme works out of the box in Laravel + Inertia apps — no Inertia dependency
@@ -122,6 +140,9 @@ IMPROVEME_INJECT=false
 | `IMPROVEME_SELECTED_COLOR` | `#22c55e` | Picked element outline. |
 | `IMPROVEME_SCREENSHOT_PADDING` | `15` | Px captured around the selection. |
 | `IMPROVEME_XSRF_COOKIE` | `XSRF-TOKEN` | Cookie read for a fresh CSRF token (SPA/Inertia). |
+| `IMPROVEME_QUEUE` | `false` | Deliver Telegram/GitHub via a queued job. |
+| `IMPROVEME_QUEUE_CONNECTION` | — | Queue connection for those jobs. |
+| `IMPROVEME_QUEUE_NAME` | — | Queue name for those jobs. |
 | `IMPROVEME_TELEGRAM_TOKEN` | — | Bot token (enables Telegram). |
 | `IMPROVEME_TELEGRAM_CHAT_ID` | — | Target chat id. |
 | `IMPROVEME_TELEGRAM_THREAD_ID` | — | Forum topic id (optional). |
